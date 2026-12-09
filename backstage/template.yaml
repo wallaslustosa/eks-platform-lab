@@ -1,0 +1,35 @@
+# Template do Backstage: botão "Gerenciar cluster EKS do lab" que dispara o
+# workflow cluster.yml. É o self-service: quem pede não precisa saber Terraform.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: eks-lab-cluster
+  title: Gerenciar cluster EKS do lab
+  description: Planeja, cria ou destrói o cluster via GitHub Actions
+  tags: [aws, eks]
+spec:
+  owner: user:carlos
+  type: infrastructure
+  parameters:
+    - title: Ação
+      required: [action]
+      properties:
+        action:
+          title: O que fazer
+          type: string
+          enum: [plan, apply, destroy]
+          default: plan
+  steps:
+    - id: dispatch
+      name: Disparar pipeline
+      action: github:actions:dispatch
+      input:
+        repoUrl: github.com?owner=wallaslustosa&repo=eks-platform-lab
+        workflowId: cluster.yml
+        branchOrTagName: main
+        workflowInputs:
+          action: ${{ parameters.action }}
+  output:
+    links:
+      - title: Acompanhar execução
+        url: https://github.com/wallaslustosa/eks-platform-lab/actions/workflows/cluster.yml

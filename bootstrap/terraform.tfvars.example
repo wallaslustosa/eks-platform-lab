@@ -1,0 +1,8 @@
+github_repo        = "SEU-USUARIO/eks-platform-lab"
+budget_email       = "seu-email@exemplo.com"
+monthly_budget_usd = "30"
+
+# IDs do formato imutável do GitHub (veja no CloudTrail, campo userName:
+# repo:dono@ID_DONO/repo@ID_REPO:...). Deixe vazio se o sub vier no formato antigo.
+github_owner_id = ""
+github_repo_id  = ""

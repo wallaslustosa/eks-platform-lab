@@ -1,0 +1,72 @@
+# -----------------------------------------------------------------------------
+# Pipeline self-service: cria, planeja ou destrói o cluster.
+# Rodar manualmente: Actions > cluster > Run workflow (ou via Backstage).
+# Autentica na AWS com OIDC: nenhuma access key guardada no GitHub.
+#
+# Pré-requisitos no repositório (Settings > Secrets and variables > Actions > Variables):
+#   AWS_ROLE_ARN = saída github_actions_role_arn do bootstrap
+#   AWS_REGION   = us-east-1
+# -----------------------------------------------------------------------------
+name: cluster
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "O que fazer com o cluster"
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+
+permissions:
+  id-token: write # necessário para o OIDC
+  contents: read
+
+concurrency:
+  group: cluster-lab # nunca duas execuções ao mesmo tempo no mesmo state
+  cancel-in-progress: false
+
+jobs:
+  terragrunt:
+    runs-on: ubuntu-latest
+    # Crie o environment "lab" com aprovação obrigatória para treinar gates
+    environment: lab
+    defaults:
+      run:
+        working-directory: live/lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          mask-aws-account-id: true # esconde o ID da conta nos logs públicos
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ">= 1.10"
+          terraform_wrapper: false # o wrapper quebra a leitura de outputs do Terragrunt
+
+      - name: Instalar Terragrunt
+        run: |
+          curl -sSL -o /usr/local/bin/terragrunt \
+            https://github.com/gruntwork-io/terragrunt/releases/latest/download/terragrunt_linux_amd64
+          chmod +x /usr/local/bin/terragrunt
+          terragrunt --version
+
+      - name: Quem sou eu na AWS
+        run: aws sts get-caller-identity
+
+      - name: Plan
+        if: inputs.action == 'plan'
+        run: terragrunt run --all --non-interactive plan
+
+      - name: Apply
+        if: inputs.action == 'apply'
+        run: terragrunt run --all --non-interactive apply
+
+      - name: Destroy
+        if: inputs.action == 'destroy'
+        working-directory: .
+        run: ./scripts/destroy.sh

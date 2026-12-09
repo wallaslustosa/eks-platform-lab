@@ -1,0 +1,26 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  role: {{ .Values.nodeRoleName | quote }}
+  amiSelectorTerms:
+    - alias: al2023@latest # no lab tudo bem; em produção, fixe a versão da AMI
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: {{ .Values.clusterName | quote }}
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: {{ .Values.clusterName | quote }}
+  metadataOptions:
+    httpTokens: required # IMDSv2 obrigatório
+    httpPutResponseHopLimit: 1 # pods não alcançam o IMDS do node: forçam uso de IRSA
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 30Gi
+        volumeType: gp3
+        encrypted: true
+        deleteOnTermination: true
+  tags:
+    karpenter.sh/discovery: {{ .Values.clusterName | quote }}

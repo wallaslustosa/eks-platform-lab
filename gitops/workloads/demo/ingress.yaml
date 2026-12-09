@@ -1,0 +1,23 @@
+# O ALB Controller vê este Ingress e cria um Application Load Balancer.
+# No kind (local) ele fica pendente, porque não existe ALB fora da AWS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: podinfo
+  namespace: demo
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip # tráfego direto no IP do pod (VPC CNI)
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: podinfo
+                port:
+                  number: 80

@@ -1,0 +1,27 @@
+# Exercício de IRSA: um pod SEM role IRSA tenta falar com a AWS.
+# Com IMDS hop limit 1 nos nodes do Karpenter, ele NÃO herda a role do node.
+#   kubectl apply -f examples/irsa-test.yaml
+#   kubectl logs irsa-test        -> deve dar erro de credenciais
+# Depois crie uma role com o módulo irsa, anote a ServiceAccount e compare.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: irsa-test
+  namespace: default
+  # annotations:
+  #   eks.amazonaws.com/role-arn: arn:aws:iam::<CONTA>:role/<ROLE>
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: irsa-test
+  namespace: default
+spec:
+  serviceAccountName: irsa-test
+  nodeSelector:
+    workload-profile: general
+  restartPolicy: Never
+  containers:
+    - name: aws
+      image: public.ecr.aws/aws-cli/aws-cli:latest
+      args: ["sts", "get-caller-identity"]

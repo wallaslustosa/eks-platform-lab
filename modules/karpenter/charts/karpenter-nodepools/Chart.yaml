@@ -1,0 +1,5 @@
+apiVersion: v2
+name: karpenter-nodepools
+description: EC2NodeClass e NodePools do lab (general e heavy)
+type: application
+version: 0.1.0

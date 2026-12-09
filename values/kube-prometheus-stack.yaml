@@ -1,0 +1,14 @@
+# Prometheus + Grafana sem disco persistente (dados somem ao destruir: ok para lab)
+alertmanager:
+  enabled: false
+grafana:
+  adminPassword: "troque-esta-senha"
+  defaultDashboardsTimezone: America/Sao_Paulo
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+    # Descobre ServiceMonitors de qualquer namespace (ex: Karpenter, Istio)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false

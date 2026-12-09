@@ -1,0 +1,57 @@
+# Teste de escala do Karpenter. Começa com 0 réplicas.
+#   kubectl apply -f examples/karpenter-inflate.yaml
+#   kubectl scale deploy inflate --replicas=10
+#   kubectl get nodeclaims -w      (veja o Karpenter criando nodes)
+#   kubectl scale deploy inflate --replicas=0   (veja a consolidação)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inflate
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: inflate
+  template:
+    metadata:
+      labels:
+        app: inflate
+    spec:
+      nodeSelector:
+        workload-profile: general
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: inflate
+          image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+          resources:
+            requests:
+              cpu: "1"
+---
+# Variante para o NodePool heavy: precisa tolerar o taint
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inflate-heavy
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: inflate-heavy
+  template:
+    metadata:
+      labels:
+        app: inflate-heavy
+    spec:
+      nodeSelector:
+        workload-profile: heavy
+      tolerations:
+        - key: workload-profile
+          value: heavy
+          effect: NoSchedule
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: inflate
+          image: public.ecr.aws/eks-distro/kubernetes/pause:3.7
+          resources:
+            requests:
+              cpu: "4"

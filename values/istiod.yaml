@@ -1,0 +1,7 @@
+pilot:
+  autoscaleEnabled: false
+  replicaCount: 1
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+meshConfig:
+  accessLogFile: /dev/stdout

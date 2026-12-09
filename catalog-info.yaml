@@ -1,0 +1,15 @@
+# Registro do lab no catálogo do Backstage
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: eks-platform-lab
+  title: EKS Platform Lab
+  description: Provisionamento padronizado de clusters EKS com Terraform/Terragrunt
+  annotations:
+    github.com/project-slug: wallaslustosa/eks-platform-lab
+  tags: [aws, eks, terraform, terragrunt, karpenter]
+spec:
+  type: infrastructure
+  lifecycle: experimental
+  owner: user:carlos
+  system: eks-platform

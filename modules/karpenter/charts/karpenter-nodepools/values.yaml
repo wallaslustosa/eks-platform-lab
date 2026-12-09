@@ -1,0 +1,8 @@
+clusterName: ""
+nodeRoleName: ""
+capacityTypes: ["spot", "on-demand"]
+architectures: ["amd64", "arm64"]
+general:
+  cpuLimit: 16
+heavy:
+  cpuLimit: 16

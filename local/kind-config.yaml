@@ -1,0 +1,12 @@
+# Cluster local: 1 control plane + 2 workers, custo zero
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: eks-lab-local
+nodes:
+  - role: control-plane
+  - role: worker
+    labels:
+      node-role: system
+  - role: worker
+    labels:
+      workload-profile: general
