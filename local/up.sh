@@ -16,7 +16,7 @@ if ! kind get clusters | grep -q '^eks-lab-local$'; then
   kind create cluster --config "$ROOT/local/kind-config.yaml"
 fi
 
-helm repo add istio https://istio-release.storage.googleapis.com/charts >/dev/null
+helm repo add istio https://blob.istio.io/istio-release/charts >/dev/null
 helm repo add argo https://argoproj.github.io/argo-helm >/dev/null
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null
 helm repo update >/dev/null

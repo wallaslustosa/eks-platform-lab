@@ -12,7 +12,7 @@ resource "helm_release" "istio_base" {
   name             = "istio-base"
   namespace        = "istio-system"
   create_namespace = true
-  repository       = "https://istio-release.storage.googleapis.com/charts"
+  repository = "https://blob.istio.io/istio-release/charts"
   chart            = "base"
   version          = var.istio_version
 }
@@ -22,7 +22,7 @@ resource "helm_release" "istiod" {
 
   name       = "istiod"
   namespace  = "istio-system"
-  repository = "https://istio-release.storage.googleapis.com/charts"
+  repository = "https://blob.istio.io/istio-release/charts"
   chart      = "istiod"
   version    = var.istio_version
   values     = [var.istiod_values]
